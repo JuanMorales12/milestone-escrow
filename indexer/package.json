@@ -1,0 +1,37 @@
+{
+  "name": "milestone-escrow-indexer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ponder indexer for MilestoneEscrow events (Postgres / Supabase).",
+  "scripts": {
+    "dev": "ponder dev",
+    "start": "ponder start",
+    "codegen": "ponder codegen",
+    "abi": "node scripts/generate-abi.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "verify": "node scripts/verify.mjs",
+    "e2e": "bash scripts/e2e.sh",
+    "db:apply": "node scripts/db-apply.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "hono": "^4.13.23",
+    "pg": "^8.23.1",
+    "ponder": "^0.18.9",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "drizzle-orm": "^0.41.0",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}
