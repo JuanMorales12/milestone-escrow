@@ -4,16 +4,22 @@ import { useMemo, useSyncExternalStore } from "react";
 import { useAccount, useBlock, usePublicClient, useReadContract } from "wagmi";
 import { useQuery } from "@tanstack/react-query";
 import type { PublicClient } from "viem";
-import { chain, escrowAddress, usdcAddress } from "@/lib/config";
-import { createChainDataSource } from "@/lib/data/chain-source";
+import { chain, escrowAddress, indexerConfig, usdcAddress } from "@/lib/config";
+import { createDataSource } from "@/lib/data/create-source";
 import type { EscrowDataSource } from "@/lib/data/types";
 import { mintableErc20Abi } from "@/lib/contracts/tokens";
 
-/** The single place where the data source is chosen. Step 3 returns the Ponder-backed one. */
+/**
+ * The single place where the data source is chosen: the Ponder/Supabase index (plus an RPC tail) when
+ * NEXT_PUBLIC_SUPABASE_* is configured, plain RPC reads otherwise.
+ */
 export function useDataSource(): EscrowDataSource | undefined {
   const client = usePublicClient();
   return useMemo(
-    () => (client && escrowAddress ? createChainDataSource(client as PublicClient, escrowAddress) : undefined),
+    () =>
+      client && escrowAddress
+        ? createDataSource({ client: client as PublicClient, escrow: escrowAddress, indexer: indexerConfig })
+        : undefined,
     [client],
   );
 }
@@ -37,6 +43,37 @@ export function useEscrow(id: bigint | undefined) {
     enabled: !!source && id !== undefined,
     refetchInterval: 10_000,
   });
+}
+
+export type DashboardScope = "all" | "mine";
+
+export function useDashboard(scope: DashboardScope) {
+  const { address } = useAccount();
+  const source = useDataSource();
+  const account = scope === "mine" ? address : undefined;
+  const enabled = !!source && (scope === "all" || !!address);
+  const key = [chain.id, scope, account];
+  return {
+    kind: source?.kind,
+    stats: useQuery({
+      queryKey: ["stats", ...key],
+      queryFn: () => source!.getStats(account),
+      enabled,
+      refetchInterval: 15_000,
+    }),
+    escrows: useQuery({
+      queryKey: ["dashboard-escrows", ...key],
+      queryFn: () => (account ? source!.listForAccount(account) : source!.listRecent(20)),
+      enabled,
+      refetchInterval: 15_000,
+    }),
+    activity: useQuery({
+      queryKey: ["recent-activity", ...key],
+      queryFn: () => source!.getRecentActivity(30, account),
+      enabled,
+      refetchInterval: 15_000,
+    }),
+  };
 }
 
 export function useEscrowActivity(id: bigint | undefined) {

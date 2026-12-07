@@ -8,6 +8,7 @@ import { networkLabel, isLocal } from "@/lib/config";
 
 const links = [
   { href: "/", label: "My escrows" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/create", label: "New escrow" },
 ];
 

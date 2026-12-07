@@ -4,7 +4,7 @@ import { formatUsdc } from "@/lib/amount";
 import { explorerTxUrl } from "@/lib/config";
 import { formatDate, shortAddress } from "@/lib/format";
 
-function describe(i: ActivityItem): string {
+export function describe(i: ActivityItem): string {
   const m = i.milestoneIndex !== undefined ? `milestone ${i.milestoneIndex + 1}` : "";
   switch (i.kind) {
     case "EscrowCreated":
@@ -15,8 +15,13 @@ function describe(i: ActivityItem): string {
       return `${m[0].toUpperCase()}${m.slice(1)} approved, ${i.amount !== undefined ? formatUsdc(i.amount, { symbol: true }) : ""} released`;
     case "DisputeOpened":
       return `Dispute opened on ${m}${i.actor ? ` by ${shortAddress(i.actor)}` : ""}`;
-    case "DisputeResolved":
-      return `Dispute on ${m} resolved by the arbiter`;
+    case "DisputeResolved": {
+      const split =
+        i.amount !== undefined && i.counterAmount !== undefined
+          ? `: ${formatUsdc(i.amount, { symbol: true })} to the freelancer, ${formatUsdc(i.counterAmount, { symbol: true })} to the client`
+          : "";
+      return `Dispute on ${m} resolved by the arbiter${split}`;
+    }
     case "MilestoneRefunded":
       return `${m[0].toUpperCase()}${m.slice(1)} refunded to the client`;
     case "EscrowRefunded":

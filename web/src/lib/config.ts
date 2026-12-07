@@ -42,6 +42,27 @@ export const usdcMintable = network === "local";
 /** Optional: WalletConnect needs a (free) project id from https://cloud.reown.com. */
 export const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim() || "";
 
+/**
+ * Optional read-only index (Ponder -> Supabase). When both variables are set the UI reads history, lists
+ * and totals from it; otherwise it falls back to plain RPC reads.
+ *  - NEXT_PUBLIC_SUPABASE_URL       https://<project-ref>.supabase.co
+ *  - NEXT_PUBLIC_SUPABASE_ANON_KEY  publishable (or legacy anon) key: public by design, read-only via RLS
+ *  - NEXT_PUBLIC_INDEXER_SCHEMA     PostgREST schema, default api_base_sepolia / api_local
+ */
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+export const indexerConfig: { url: string; anonKey: string; schema: string } | undefined =
+  supabaseUrl && supabaseKey && escrowAddress
+    ? {
+        url: supabaseUrl,
+        anonKey: supabaseKey,
+        schema:
+          process.env.NEXT_PUBLIC_INDEXER_SCHEMA?.trim() ||
+          (network === "local" ? "api_local" : "api_base_sepolia"),
+      }
+    : undefined;
+
 export const isLocal = network === "local";
 export const networkLabel = isLocal ? "Local anvil" : "Base Sepolia";
 export const USDC_DECIMALS = 6;

@@ -1,13 +1,16 @@
 // Deploys MockUSDC + MilestoneEscrow to a running anvil and writes web/.env.local.
 // Usage: npm run anvil   (in one terminal)
 //        npm run local:setup [-- --seed]   (in another)
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RPC_URL, deployLocal, seedDemo } from "./local-lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const seed = process.argv.includes("--seed");
+// --indexed: also point the UI at the Ponder/Supabase index (reads NEXT_PUBLIC_SUPABASE_URL / _ANON_KEY from
+// web/.env.supabase.local, which is gitignored). Without it the UI reads straight from anvil.
+const indexed = process.argv.includes("--indexed");
 
 const ctx = await deployLocal();
 if (seed) await seedDemo(ctx);
@@ -19,7 +22,16 @@ NEXT_PUBLIC_ESCROW_ADDRESS=${ctx.escrowAddress}
 NEXT_PUBLIC_ESCROW_DEPLOY_BLOCK=${ctx.deployBlock}
 NEXT_PUBLIC_USDC_ADDRESS=${ctx.usdcAddress}
 `;
-writeFileSync(resolve(here, "../.env.local"), env);
+let indexedEnv = "";
+if (indexed) {
+  const file = resolve(here, "../.env.supabase.local");
+  if (!existsSync(file)) {
+    console.error("--indexed needs web/.env.supabase.local with NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+    process.exit(1);
+  }
+  indexedEnv = `\n# Read the index (Supabase schema api_local, filled by the Ponder indexer)\n${readFileSync(file, "utf8").trim()}\nNEXT_PUBLIC_INDEXER_SCHEMA=api_local\n`;
+}
+writeFileSync(resolve(here, "../.env.local"), env + indexedEnv);
 
 console.log("Local deployment ready:");
 console.log("  MilestoneEscrow:", ctx.escrowAddress);
@@ -27,5 +39,6 @@ console.log("  MockUSDC       :", ctx.usdcAddress);
 console.log("  Accounts (anvil dev, 100,000 test USDC each):");
 for (const [role, addr] of Object.entries(ctx.accounts)) console.log(`    ${role.padEnd(10)} ${addr}`);
 if (seed) console.log("  Seeded 3 demo escrows (client = account #1, freelancer = #2, arbiter = #3).");
-console.log("\nWrote web/.env.local. Now run: npm run dev");
+console.log(`\nWrote web/.env.local${indexed ? " (indexed mode)" : ""}. Now run: npm run dev`);
+if (!indexed) console.log("To also run the indexer, see indexer/README.md (ESCROW_ADDRESS above).");
 console.log("Import anvil's dev accounts into MetaMask (Anvil mnemonic: 'test test … junk') and add network http://127.0.0.1:8545, chain 31337.");

@@ -15,7 +15,8 @@
     "local:seed": "node scripts/local-setup.mjs --seed",
     "test:e2e": "vitest run --config vitest.e2e.config.mts",
     "e2e": "bash scripts/e2e.sh",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "screenshots:dashboard": "node scripts/screenshots-dashboard.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
