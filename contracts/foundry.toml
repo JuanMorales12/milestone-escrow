@@ -2,5 +2,44 @@
 src = "src"
 out = "out"
 libs = ["lib"]
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+fs_permissions = []
 
-# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
+[fmt]
+line_length = 100
+tab_width = 4
+bracket_spacing = false
+int_types = "long"
+multiline_func_header = "attributes_first"
+quote_style = "double"
+number_underscore = "thousands"
+
+# Reviewed lints, all intentional here:
+#  - block-timestamp: deadlines are the product (a ~15s validator skew is irrelevant for day-scale deadlines).
+#  - unsafe-typecast: every downcast is guarded (count <= MAX_MILESTONES, amount <= uint128.max checked).
+#  - require-revert-in-loop: input validation reverts the whole tx on purpose.
+#  - uninitialized-local: `uint256 total;` relies on Solidity's zero default.
+[lint]
+exclude_lints = ["block-timestamp", "unsafe-typecast", "require-revert-in-loop", "uninitialized-local"]
+
+[fuzz]
+runs = 1000
+
+[invariant]
+runs = 256
+depth = 64
+fail_on_revert = false
+
+# Secrets are read from the environment (.env, never committed). See .env.example.
+[rpc_endpoints]
+base_sepolia = "${BASE_SEPOLIA_RPC_URL}"
+
+[etherscan]
+base_sepolia = { key = "${ETHERSCAN_API_KEY}", chain = 84532, url = "https://api.etherscan.io/v2/api?chainid=84532" }

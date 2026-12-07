@@ -1,0 +1,16 @@
+# Foundry
+out/
+cache/
+broadcast/
+cache_forge/
+coverage/
+lcov.info
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.vscode/
