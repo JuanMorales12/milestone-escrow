@@ -33,3 +33,6 @@ for port in 3100 3101; do
 done
 
 BASE_URL=http://localhost:3100 BASE_URL_NOT_DEPLOYED=http://localhost:3101 node scripts/screenshots.mjs
+
+# Dashboard: no indexer is configured in this run, so it reads straight from the chain over RPC.
+BASE_URL=http://localhost:3100 SHOT_PREFIX=15-dashboard-rpc EXPECT_SOURCE=rpc node scripts/screenshots-dashboard.mjs
